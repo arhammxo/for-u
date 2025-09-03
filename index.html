@@ -1,1 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Rain</title>
+    <style>
+        /* Basic styling to make the canvas fill the entire screen */
+        body, html {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #000; /* Black background */
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- The canvas element is where the animation will be drawn -->
+    <canvas id="digitalRainCanvas"></canvas>
 
+    <script>
+        const canvas = document.getElementById('digitalRainCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Set canvas to full screen size
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // The text for the background rain effect
+        const rainText = "Krishna Singla Chutmaarike";
+        const characters = rainText.split('');
+
+        const fontSize = 16;
+        // Calculate the number of columns based on the window width and font size
+        let columns = Math.floor(canvas.width / fontSize);
+
+        // Create an array to track the y-position of each column's rain drop
+        const drops = [];
+        for (let x = 0; x < columns; x++) {
+            drops[x] = 1;
+        }
+
+        // The main drawing function that creates the animation loop
+        function draw() {
+            // Fill the canvas with a semi-transparent black to create a fading trail effect
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Set the color and font for the falling characters
+            ctx.fillStyle = '#0F0'; // Bright green color
+            ctx.font = `${fontSize}px monospace`;
+
+            // Loop through each column to draw the rain
+            for (let i = 0; i < drops.length; i++) {
+                // Get a random character from the provided text
+                const randomChar = characters[Math.floor(Math.random() * characters.length)];
+                
+                // Set the x and y coordinates for the character
+                const x = i * fontSize;
+                const y = drops[i] * fontSize;
+
+                // Draw the character on the canvas
+                ctx.fillText(randomChar, x, y);
+
+                // Reset the drop to the top of the screen randomly to create an endless effect
+                if (y > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+
+                // Move the drop down by one position
+                drops[i]++;
+            }
+
+            // --- New code to draw the readable text on top ---
+            const readableText = "Krishna Singla Chutmaarike";
+            
+            // Style the main text to be readable and stand out
+            ctx.fillStyle = '#FFFFFF'; // A bright white for contrast
+            ctx.shadowColor = '#00FF00'; // A glowing green shadow to match the theme
+            ctx.shadowBlur = 15;
+            
+            // Make font size responsive to the screen width, with a maximum size
+            const mainTextFontSize = Math.min(canvas.width / 18, 72);
+            ctx.font = `bold ${mainTextFontSize}px 'Courier New', Courier, monospace`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            // Draw the text in the center of the canvas
+            ctx.fillText(readableText, canvas.width / 2, canvas.height / 2);
+            
+            // Reset the shadow so it doesn't affect the background rain on the next animation frame
+            ctx.shadowBlur = 0;
+        }
+
+        // Start the animation by calling the draw function repeatedly
+        setInterval(draw, 33);
+
+        // Adjust canvas size if the window is resized to ensure it's always full screen
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            // Recalculate columns and reset drops on resize
+            columns = Math.floor(canvas.width / fontSize);
+            drops.length = 0; // Clear the old array
+            for (let x = 0; x < columns; x++) {
+                drops[x] = 1;
+            }
+        });
+    </script>
+</body>
+</html>
